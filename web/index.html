@@ -26,6 +26,7 @@
     --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
@@ -629,6 +630,51 @@
       $("analyze").click();
     }
   });
+
+  // Demo mode for screenshots and video recording: ?demo=investment|bank|prize|legit
+  var params = new URLSearchParams(window.location.search);
+  var demoKey = params.get("demo");
+  if (demoKey && SAMPLES[demoKey]) {
+    messageEl.value = SAMPLES[demoKey];
+    updateCounter();
+    render(messageEl.value, analyze(messageEl.value));
+    if (params.get("focus") === "result") {
+      setTimeout(function () {
+        reportEl.scrollIntoView({ block: "start" });
+        window.scrollBy(0, -16);
+      }, 120);
+    }
+  }
+
+  // Report-only / input-only views for video close-ups: ?view=report or ?view=input
+  var view = params.get("view");
+  if (view === "report") {
+    document.querySelectorAll("header, .hero, .steps, footer, section[aria-labelledby='input-title']").forEach(function (node) {
+      node.style.display = "none";
+    });
+    var gridEl = document.querySelector(".grid");
+    if (gridEl) {
+      gridEl.style.gridTemplateColumns = "1fr";
+      gridEl.style.maxWidth = "1160px";
+      gridEl.style.margin = "0 auto";
+      gridEl.style.padding = "0 20px";
+    }
+    var mainEl = document.querySelector("main");
+    if (mainEl) { mainEl.style.padding = "28px 0 48px"; }
+  } else if (view === "input") {
+    document.querySelectorAll("header, .hero, .steps, footer, section[aria-labelledby='result-title']").forEach(function (node) {
+      node.style.display = "none";
+    });
+    var gridInput = document.querySelector(".grid");
+    if (gridInput) {
+      gridInput.style.gridTemplateColumns = "1fr";
+      gridInput.style.maxWidth = "820px";
+      gridInput.style.margin = "0 auto";
+      gridInput.style.padding = "0 20px";
+    }
+    var mainInput = document.querySelector("main");
+    if (mainInput) { mainInput.style.padding = "40px 0 60px"; }
+  }
 
   updateCounter();
 })();
