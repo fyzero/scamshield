@@ -1,0 +1,26 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "api-tests-on-save",
+      "description": "Run the ScamShield API test suite whenever a Python file under api/ is saved.",
+      "trigger": "PostFileSave",
+      "matcher": "api/.*\\.py$",
+      "action": {
+        "type": "command",
+        "command": "python -m pytest -q api/tests",
+        "timeout": 120
+      }
+    },
+    {
+      "name": "plain-language-copy-guard",
+      "description": "Ask the agent to review demo copy for jargon and fear-based wording after the page changes.",
+      "trigger": "PostFileSave",
+      "matcher": "web/.*\\.html$",
+      "action": {
+        "type": "agent",
+        "prompt": "The demo page changed. Review the visible copy against .kiro/steering/product.md: 6th-grade reading level, no unexplained jargon, no fear-mongering, and every risk verdict ends with one concrete next step. Suggest edits only; do not change the detection logic."
+      }
+    }
+  ]
+}

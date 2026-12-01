@@ -61,6 +61,17 @@ curl -X POST http://127.0.0.1:8080/api/analyze \
 3. **Explanation** — risk level, the pattern behind the message, highlighted evidence, and recommended actions.
 4. **Family summary** — one copyable paragraph an adult child can review before any money moves.
 
+## Built with Kiro
+
+This project is developed spec-first with Kiro:
+
+- **Specs** — `.kiro/specs/scamshield/` holds `requirements.md` (user stories + acceptance criteria), `design.md` (architecture, detection model, failure modes), and `tasks.md` (implementation checklist).
+- **Steering** — `.kiro/steering/product.md` and `tech.md` keep every agent response inside the product rules (plain language, no fear-mongering, score bounds, bilingual patterns).
+- **Agent hooks** — `.kiro/hooks/quality-gates.json` runs the API test suite on Python saves and asks the agent to review UI copy for jargon on page saves.
+- **Custom agent** — `.kiro/agents/scam-pattern-reviewer.json` red-teams new scam patterns for false positives and rewrites explanations at a 6th-grade reading level.
+- **MCP** — `.kiro/settings/mcp.json` connects Playwright so the demo can be exercised in a real browser during development.
+- **Property-based tests** — `api/tests/test_rules_properties.py` uses Hypothesis to prove score bounds, level consistency, action coverage, and evidence integrity.
+
 The prototype ships a transparent rule engine so it runs anywhere with zero setup. The production path adds LLM reasoning with cited evidence and a continuously updated scam-pattern knowledge base (see `.kiro/specs/scamshield/design.md`).
 
 ## License
