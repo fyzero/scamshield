@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ScamShield — AI Anti-Fraud Sentinel for Families</title>
+<meta name="description" content="Paste a suspicious message and ScamShield explains the scam in plain language, with a clear next step for you and your family." />
+<style>
+  :root {
+    --bg: #f4f7fa;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #5b6b7f;
+    --teal: #0f766e;
+    --teal-dark: #115e59;
+    --teal-soft: #ccfbf1;
+    --amber: #f59e0b;
+    --high: #dc2626;
+    --high-soft: #fee2e2;
+    --medium: #d97706;
+    --medium-soft: #fef3c7;
+    --low: #16a34a;
+    --low-soft: #dcfce7;
+    --border: #e2e8f0;
+    --radius: 18px;
+    --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+    background:
+      radial-gradient(1100px 520px at 50% -12%, #d1fae5 0%, rgba(209, 250, 229, 0) 60%),
+      var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 17px;
+  }
+  a { color: var(--teal); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  header { padding: 34px 0 10px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo {
+    width: 52px; height: 52px; flex: 0 0 auto;
+    border-radius: 14px;
+    background: linear-gradient(145deg, var(--teal), #14b8a6);
+    display: grid; place-items: center;
+    box-shadow: 0 8px 20px rgba(15, 118, 110, 0.28);
+  }
+  .brand h1 { font-size: 26px; margin: 0; letter-spacing: -0.4px; }
+  .brand p { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+  .badge {
+    display: inline-block; margin-left: 10px; vertical-align: middle;
+    background: var(--teal-soft); color: var(--teal-dark);
+    font-size: 12px; font-weight: 700; letter-spacing: 0.4px;
+    padding: 3px 10px; border-radius: 999px; text-transform: uppercase;
+  }
+  .hero { padding: 22px 0 8px; }
+  .hero h2 {
+    font-size: clamp(28px, 4.2vw, 44px);
+    line-height: 1.15; letter-spacing: -1px; margin: 0 0 10px;
+    max-width: 760px;
+  }
+  .hero h2 span { color: var(--teal); }
+  .hero p { margin: 0; color: var(--muted); max-width: 680px; font-size: 18px; }
+
+  main { padding: 26px 0 40px; }
+  .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 22px; align-items: start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+  }
+  .card h3 { margin: 0 0 4px; font-size: 19px; }
+  .card .hint { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+
+  label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 15px; }
+  textarea {
+    width: 100%; min-height: 168px; resize: vertical;
+    border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 14px 16px; font: inherit; font-size: 16px; line-height: 1.55;
+    color: var(--ink); background: #fbfdff; outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12); }
+  .meta-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; color: var(--muted); font-size: 13px; }
+
+  .samples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chip {
+    border: 1px solid var(--border); background: #f8fafc; color: var(--ink);
+    border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 13.5px;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .chip:hover { border-color: var(--teal); color: var(--teal-dark); background: var(--teal-soft); }
+
+  .actions { display: flex; gap: 10px; margin-top: 16px; align-items: center; flex-wrap: wrap; }
+  .btn {
+    border: 0; border-radius: 12px; padding: 13px 22px; font: inherit;
+    font-weight: 700; cursor: pointer; transition: transform 0.1s, box-shadow 0.15s, background 0.15s;
+  }
+  .btn-primary {
+    background: linear-gradient(145deg, var(--teal), #0d9488); color: #fff;
+    box-shadow: 0 8px 18px rgba(15, 118, 110, 0.3);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 24px rgba(15, 118, 110, 0.34); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-ghost { background: transparent; color: var(--muted); padding: 13px 10px; }
+  .btn-ghost:hover { color: var(--ink); }
+  .kbd-hint { color: var(--muted); font-size: 12.5px; }
+
+  /* Result */
+  .result-empty {
+    min-height: 300px; display: grid; place-items: center; text-align: center;
+    color: var(--muted); padding: 28px 12px;
+  }
+  .result-empty svg { opacity: 0.5; margin-bottom: 10px; }
+  .result-empty p { margin: 0; max-width: 300px; font-size: 15px; }
+
+  .risk-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .risk-pill {
+    font-weight: 800; letter-spacing: 0.6px; font-size: 13px;
+    padding: 6px 14px; border-radius: 999px; text-transform: uppercase;
+  }
+  .risk-high { background: var(--high-soft); color: var(--high); }
+  .risk-medium { background: var(--medium-soft); color: var(--medium); }
+  .risk-low { background: var(--low-soft); color: var(--low); }
+  .score { color: var(--muted); font-size: 14px; }
+
+  .meter { height: 10px; border-radius: 999px; background: #eef2f7; margin: 14px 0 4px; overflow: hidden; }
+  .meter > div { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+  .meter-high > div { background: linear-gradient(90deg, #f87171, var(--high)); }
+  .meter-medium > div { background: linear-gradient(90deg, #fbbf24, var(--medium)); }
+  .meter-low > div { background: linear-gradient(90deg, #4ade80, var(--low)); }
+
+  .section-label {
+    font-size: 12px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase;
+    color: var(--muted); margin: 22px 0 8px;
+  }
+  .pattern-name { font-size: 20px; font-weight: 750; margin: 0 0 6px; letter-spacing: -0.3px; }
+  .explain { margin: 0; color: #334155; font-size: 15.5px; }
+
+  .evidence { display: flex; flex-wrap: wrap; gap: 7px; }
+  .evidence mark {
+    background: #fff7cc; color: #713f12; border: 1px solid #fde68a;
+    padding: 3px 9px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  }
+
+  .todo { margin: 0; padding-left: 0; list-style: none; }
+  .todo li { position: relative; padding-left: 26px; margin: 7px 0; font-size: 15px; }
+  .todo li::before {
+    content: ""; position: absolute; left: 0; top: 6px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--teal-soft); border: 2px solid var(--teal);
+  }
+
+  .summary {
+    margin-top: 20px; background: #f0fdfa; border: 1px dashed #99f6e4;
+    border-radius: 14px; padding: 14px 16px;
+  }
+  .summary p { margin: 0 0 10px; font-size: 14.5px; color: #134e4a; }
+  .summary .btn { padding: 9px 14px; font-size: 13.5px; border-radius: 10px; }
+
+  .disclaimer {
+    margin-top: 18px; padding: 12px 14px; border-radius: 12px;
+    background: #fffbeb; border: 1px solid #fde68a;
+    color: #78350f; font-size: 13.5px;
+  }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
+  @media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+  .step { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .step b { display: block; font-size: 15px; margin-bottom: 2px; }
+  .step span { color: var(--muted); font-size: 14px; }
+  .step .num {
+    display: inline-grid; place-items: center; width: 26px; height: 26px;
+    border-radius: 8px; background: var(--teal-soft); color: var(--teal-dark);
+    font-weight: 800; font-size: 13px; margin-bottom: 8px;
+  }
+
+  footer { padding: 26px 0 40px; color: var(--muted); font-size: 13.5px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2.5 20 6v5.6c0 4.9-3.4 8.3-8 9.9-4.6-1.6-8-5-8-9.9V6l8-3.5Z" fill="#fff" opacity=".95"/>
+          <path d="m8.4 12.1 2.5 2.5 4.9-5" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>ScamShield <span class="badge">Hackathon demo</span></h1>
+        <p>AI anti-fraud sentinel for families</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h2>Paste the message.<br />Get a <span>second opinion</span> in plain language.</h2>
+    <p>ScamShield spots the trick behind a suspicious text, explains it like a human would, and tells you exactly what to do next — so parents and grandparents never have to decide alone.</p>
+  </section>
+
+  <main>
+    <div class="grid">
+      <section class="card" aria-labelledby="input-title">
+        <h3 id="input-title">What did you receive?</h3>
+        <p class="hint">Paste a text message, chat, email, or any suspicious offer.</p>
+
+        <label for="message" class="sr-only">Suspicious message</label>
+        <textarea id="message" placeholder="Example: URGENT: Your bank account will be frozen. Verify your identity at http://secure-verify-account.xyz within 24 hours."></textarea>
+        <div class="meta-row">
+          <span id="counter">0 characters</span>
+          <span class="kbd-hint">Ctrl / Cmd + Enter to analyze</span>
+        </div>
+
+        <div class="samples" aria-label="Sample messages">
+          <button class="chip" data-sample="investment">Fake investment</button>
+          <button class="chip" data-sample="bank">Fake bank alert</button>
+          <button class="chip" data-sample="prize">Prize scam</button>
+          <button class="chip" data-sample="legit">Legitimate message</button>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="analyze">Analyze message</button>
+          <button class="btn btn-ghost" id="clear">Clear</button>
+        </div>
+      </section>
+
+      <section class="card" id="result" aria-live="polite" aria-labelledby="result-title">
+        <h3 id="result-title" class="sr-only">Risk report</h3>
+        <div class="result-empty" id="empty">
+          <div>
+            <svg width="54" height="54" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2.5 20 6v5.6c0 4.9-3.4 8.3-8 9.9-4.6-1.6-8-5-8-9.9V6l8-3.5Z" stroke="#0f766e" stroke-width="1.5"/>
+              <path d="M12 8v4.5" stroke="#0f766e" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="12" cy="15.8" r="1" fill="#0f766e"/>
+            </svg>
+            <p>Your risk report will appear here — risk level, the trick behind the message, and what to do next.</p>
+          </div>
+        </div>
+        <div id="report" hidden></div>
+      </section>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <b>Paste or upload</b>
+        <span>A text, a chat screenshot, or a suspicious link — no technical knowledge needed.</span>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <b>Understand the trick</b>
+        <span>Plain-language explanation of the scam pattern, with the exact phrases that gave it away.</span>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <b>Decide together</b>
+        <span>A shareable summary lets adult children weigh in before any money moves.</span>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>ScamShield · open-source hackathon prototype</span>
+      <span>In China, call <b>96110</b> (National Anti-Fraud Hotline)</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var SAMPLES = {
+    investment: "Hi! I'm your new wealth advisor. Our fund guarantees 8% monthly returns, risk-free. Transfer funds to this account today and start earning immediately. Limited spots — reply now!",
+    bank: "URGENT: Your bank account will be frozen within 24 hours. Verify your identity now at http://secure-verify-account.xyz to avoid suspension.",
+    prize: "Congratulations! You have won an iPhone 17 Pro. Pay only $29 shipping fee at http://claim-prize.top to receive your gift. Offer expires today!",
+    legit: "Your Amazon package has shipped. Track your delivery in the Amazon app or at https://www.amazon.com/orders. Thanks for shopping with us."
+  };
+
+  var RULES = [
+    {
+      id: "fake-investment",
+      name: "Fake investment / Ponzi scheme",
+      weight: 50,
+      patterns: [
+        /guarantee[ds]?\s+(?:\w+\s+){0,4}(?:return|profit|interest)/i,
+        /risk[-\s]?free/i,
+        /\d{1,3}\s*%\s*(?:monthly|per month|a month|annual|yearly)/i,
+        /(?:monthly|annual)\s+returns?/i,
+        /(?:稳赚|保本|高额回报|月收益|年化收益|内部消息|原始股)/
+      ],
+      explanation: "This message promises returns that are too good to be true. Legitimate investments never guarantee profits or advertise \"risk-free\" high returns — that is the signature of a Ponzi or investment fraud.",
+      actions: [
+        "Do not transfer any money.",
+        "Do not install apps or share account credentials.",
+        "Verify the company with an official financial regulator.",
+        "Show this message to a family member before acting."
+      ]
+    },
+    {
+      id: "phishing",
+      name: "Phishing / fake bank alert",
+      weight: 48,
+      patterns: [
+        /(?:account|card)\s+(?:will be|has been)\s+(?:frozen|suspended|locked)/i,
+        /verify\s+your\s+(?:identity|account)/i,
+        /(?:click|tap)\s+(?:the\s+)?link/i,
+        /(?:账户|银行卡).{0,12}(?:冻结|异常|停用)/,
+        /(?:验证|核实).{0,8}(?:身份|账户)/
+      ],
+      explanation: "Banks do not ask you to \"verify your identity\" through a link in an SMS or chat. This is a phishing attempt designed to steal your login details or install malware.",
+      actions: [
+        "Do not click the link.",
+        "Open your bank's official app or call the number on the back of your card.",
+        "Never share passwords, verification codes, or card numbers.",
+        "Report and delete the message."
+      ]
+    },
+    {
+      id: "prize",
+      name: "Prize / shipping-fee scam",
+      weight: 44,
+      patterns: [
+        /you(?:'ve| have)\s+won/i,
+        /claim\s+(?:your\s+)?(?:prize|gift|reward)/i,
+        /(?:pay|send)\s+(?:only\s+)?[$¥€£]?\s*\d+(?:\.\d+)?\s*(?:shipping|delivery|fee)/i,
+        /(?:中奖|恭喜您|领取奖品|支付.{0,6}邮费)/
+      ],
+      explanation: "You cannot win a prize you never entered. The small \"shipping fee\" is the hook — the real goal is your card details or a recurring subscription.",
+      actions: [
+        "Do not pay any fee to receive a prize.",
+        "Do not enter card or bank details.",
+        "Check the giveaway on the brand's official website.",
+        "Delete the message."
+      ]
+    },
+    {
+      id: "impersonation",
+      name: "Authority impersonation",
+      weight: 52,
+      patterns: [
+        /(?:this is|call(?:ing)? from)\s+(?:the\s+)?(?:police|prosecutor|court|customs)/i,
+        /safe\s+account/i,
+        /(?:涉嫌|洗钱|通缉|安全账户|公检法)/,
+        /(?:case|warrant)\s+(?:number|no\.)/i
+      ],
+      explanation: "Real police, prosecutors, and courts never ask you to move money to a \"safe account\" or handle a case over a chat app. This is a classic authority-impersonation fraud.",
+      actions: [
+        "Hang up or stop replying.",
+        "Never transfer money to a \"safe account\".",
+        "Call the police on an official number you look up yourself.",
+        "Tell a family member immediately."
+      ]
+    },
+    {
+      id: "romance",
+      name: "Romance / pig-butchering setup",
+      weight: 42,
+      patterns: [
+        /(?:my|an?)\s+uncle\s+(?:works|is)\s+(?:at|in)/i,
+        /let me (?:teach|show) you how to (?:invest|trade)/i,
+        /(?:内部渠道|带你赚钱|跟着我做单|投资导师)/
+      ],
+      explanation: "A stranger who quickly builds trust and then offers investment help is running a \"pig-butchering\" scam. The early small wins are bait; the final deposit is the trap.",
+      actions: [
+        "Do not invest based on a chat relationship.",
+        "Do not send money to someone you have never met.",
+        "Reverse-image-search their photos.",
+        "Talk to someone you trust before any transfer."
+      ]
+    },
+    {
+      id: "task-scam",
+      name: "Fake job / task scam",
+      weight: 40,
+      patterns: [
+        /(?:like|subscribe|review).{0,20}(?:earn|paid|commission)/i,
+        /part[-\s]?time.{0,20}(?:daily|instant)\s+(?:pay|payout)/i,
+        /(?:刷单|点赞|做任务).{0,10}(?:返现|佣金|日结)/
+      ],
+      explanation: "Small paid tasks that require a deposit before \"unlocking\" bigger payouts are a task scam. The first payouts are real; the deposit is gone.",
+      actions: [
+        "Never pay to get paid.",
+        "Do not join unknown groups for \"tasks\".",
+        "Report the recruiter to the platform.",
+        "Block the contact."
+      ]
+    }
+  ];
+
+  var SUSPICIOUS_LINK = /https?:\/\/[^\s<>"']+/gi;
+  var SUSPICIOUS_TLD = /\.(?:xyz|top|click|vip|work|buzz|loan|men|live|info)(?:[\/?#:]|$)/i;
+  var SHORTENER = /(?:bit\.ly|t\.cn|tinyurl\.com|goo\.gl|ow\.ly|is\.gd|dwz\.cn)/i;
+  var URGENCY = /(?:urgent|immediately|within 24 hours|final warning|act now|last chance|expires today|冻结|立即|最后通知|马上)/gi;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var messageEl = $("message");
+  var counterEl = $("counter");
+  var emptyEl = $("empty");
+  var reportEl = $("report");
+
+  function countMatches(text, rule) {
+    var hits = [];
+    rule.patterns.forEach(function (re) {
+      var m = text.match(re);
+      if (m) { hits.push(m[0]); }
+    });
+    return hits;
+  }
+
+  function unique(arr) {
+    var seen = {};
+    return arr.filter(function (x) {
+      var k = x.toLowerCase();
+      if (seen[k]) return false;
+      seen[k] = true;
+      return true;
+    });
+  }
+
+  function analyze(text) {
+    var matchedRules = [];
+    var score = 0;
+    var evidence = [];
+
+    RULES.forEach(function (rule) {
+      var hits = countMatches(text, rule);
+      if (hits.length > 0) {
+        matchedRules.push({ rule: rule, hits: hits });
+        score += rule.weight + Math.min(hits.length - 1, 2) * 4;
+        evidence = evidence.concat(hits);
+      }
+    });
+
+    var links = text.match(SUSPICIOUS_LINK) || [];
+    var riskyLinks = links.filter(function (u) {
+      return SUSPICIOUS_TLD.test(u) || SHORTENER.test(u);
+    });
+    if (riskyLinks.length) {
+      score += 16;
+      evidence = evidence.concat(riskyLinks);
+    }
+
+    var urgency = text.match(URGENCY) || [];
+    if (urgency.length) {
+      score += 10;
+      evidence = evidence.concat(urgency);
+    }
+
+    score = Math.min(100, score);
+
+    var level = "low";
+    if (score >= 55) level = "high";
+    else if (score >= 25) level = "medium";
+
+    matchedRules.sort(function (a, b) { return b.rule.weight - a.rule.weight; });
+
+    return {
+      score: score,
+      level: level,
+      rules: matchedRules,
+      evidence: unique(evidence).slice(0, 7),
+      links: links
+    };
+  }
+
+  function riskLabel(level) {
+    return level === "high" ? "High risk" : level === "medium" ? "Be careful" : "Looks normal";
+  }
+
+  function buildSummary(text, result) {
+    var pattern = result.rules.length ? result.rules[0].rule.name : "no known scam pattern";
+    var signs = result.evidence.length ? result.evidence.join("; ") : "none";
+    return "ScamShield report: " + riskLabel(result.level).toUpperCase() +
+      " (" + result.score + "/100). Likely pattern: " + pattern +
+      ". Warning signs: " + signs +
+      ". Next step: " + (result.rules.length ? result.rules[0].rule.actions[0] : "Stay alert and verify with the official source.") +
+      " Original message: \"" + text.slice(0, 120) + (text.length > 120 ? "..." : "") + "\"";
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function render(text, result) {
+    reportEl.innerHTML = "";
+
+    var head = el("div", "risk-head");
+    var pill = el("span", "risk-pill risk-" + result.level, riskLabel(result.level));
+    head.appendChild(pill);
+    head.appendChild(el("span", "score", "Risk score " + result.score + " / 100"));
+    reportEl.appendChild(head);
+
+    var meter = el("div", "meter meter-" + result.level);
+    var bar = el("div");
+    bar.style.width = Math.max(result.score, 3) + "%";
+    meter.appendChild(bar);
+    reportEl.appendChild(meter);
+
+    if (result.rules.length) {
+      var top = result.rules[0].rule;
+      reportEl.appendChild(el("div", "section-label", "What this looks like"));
+      reportEl.appendChild(el("p", "pattern-name", top.name));
+      reportEl.appendChild(el("p", "explain", top.explanation));
+
+      if (result.evidence.length) {
+        reportEl.appendChild(el("div", "section-label", "What gave it away"));
+        var ev = el("div", "evidence");
+        result.evidence.forEach(function (item) {
+          var mark = document.createElement("mark");
+          mark.textContent = item.length > 48 ? item.slice(0, 48) + "..." : item;
+          ev.appendChild(mark);
+        });
+        reportEl.appendChild(ev);
+      }
+
+      reportEl.appendChild(el("div", "section-label", "What to do next"));
+      var ul = el("ul", "todo");
+      top.actions.forEach(function (action) {
+        ul.appendChild(el("li", null, action));
+      });
+      reportEl.appendChild(ul);
+
+      var summary = el("div", "summary");
+      var summaryText = buildSummary(text, result);
+      summary.appendChild(el("p", null, summaryText));
+      var copyBtn = el("button", "btn btn-primary", "Copy family summary");
+      copyBtn.type = "button";
+      copyBtn.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(summaryText).then(function () {
+            copyBtn.textContent = "Copied";
+            setTimeout(function () { copyBtn.textContent = "Copy family summary"; }, 1600);
+          });
+        } else {
+          copyBtn.textContent = "Select the text above to copy";
+        }
+      });
+      summary.appendChild(copyBtn);
+      reportEl.appendChild(summary);
+
+      if (result.rules.length > 1) {
+        reportEl.appendChild(el("div", "section-label", "Other patterns detected"));
+        var other = el("p", "explain", result.rules.slice(1).map(function (r) { return r.rule.name; }).join(" · "));
+        reportEl.appendChild(other);
+      }
+    } else {
+      reportEl.appendChild(el("div", "section-label", "Assessment"));
+      reportEl.appendChild(el("p", "pattern-name", "No known scam pattern found"));
+      reportEl.appendChild(el("p", "explain", "Nothing in this message matches our current scam-pattern library. That does not make it automatically safe — if it asks for money, codes, or personal details, verify through an official channel first."));
+      reportEl.appendChild(el("div", "section-label", "What to do next"));
+      var ul2 = el("ul", "todo");
+      ["Do not share verification codes or passwords.",
+       "Verify the sender through an official app or phone number.",
+       "Ask a family member if anything feels off."].forEach(function (a) {
+        ul2.appendChild(el("li", null, a));
+      });
+      reportEl.appendChild(ul2);
+    }
+
+    var disclaimer = el("div", "disclaimer",
+      "Demo note: this build uses an on-device rule engine so it works offline. The full product adds screenshot OCR, LLM reasoning with cited evidence, and a continuously updated scam-pattern knowledge base. This is not legal or financial advice.");
+    reportEl.appendChild(disclaimer);
+
+    emptyEl.hidden = true;
+    reportEl.hidden = false;
+  }
+
+  function updateCounter() {
+    var n = messageEl.value.length;
+    counterEl.textContent = n + (n === 1 ? " character" : " characters");
+  }
+
+  messageEl.addEventListener("input", updateCounter);
+
+  $("analyze").addEventListener("click", function () {
+    var text = messageEl.value.trim();
+    if (!text) {
+      messageEl.focus();
+      messageEl.style.borderColor = "#dc2626";
+      setTimeout(function () { messageEl.style.borderColor = ""; }, 900);
+      return;
+    }
+    render(text, analyze(text));
+    if (window.innerWidth < 860) {
+      reportEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+
+  $("clear").addEventListener("click", function () {
+    messageEl.value = "";
+    updateCounter();
+    reportEl.hidden = true;
+    reportEl.innerHTML = "";
+    emptyEl.hidden = false;
+    messageEl.focus();
+  });
+
+  document.querySelectorAll(".chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      messageEl.value = SAMPLES[chip.dataset.sample] || "";
+      updateCounter();
+      messageEl.focus();
+    });
+  });
+
+  messageEl.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      $("analyze").click();
+    }
+  });
+
+  updateCounter();
+})();
+</script>
+</body>
+</html>
